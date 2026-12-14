@@ -6,12 +6,48 @@ interface Props {
   onOpen: (p: Project) => void;
 }
 
+/** 인쇄(PDF)할 때만 보이는 상세 내용. 화면에서는 모달로 봅니다. 작성 중 메모(TODO)는 빼고 출력 */
+function PrintCase({ p }: { p: Project }) {
+  const c = p.caseStudy;
+  const clean = (items: string[]) => items.filter((t) => !t.includes('TODO'));
+  const rows: [string, string[]][] = [
+    ['Approach', clean(c.approach)],
+    ['Outcome', clean(c.outcome)],
+    ['Next', clean(c.next)],
+  ];
+  return (
+    <div className="print-case">
+      <p>
+        <strong>Brief</strong> {c.brief}
+      </p>
+      {c.constraints.length > 0 && (
+        <p>
+          <strong>Constraints</strong> {clean(c.constraints).join(', ')}
+        </p>
+      )}
+      {rows
+        .filter(([, items]) => items.length > 0)
+        .map(([label, items]) => (
+          <div key={label}>
+            <strong>{label}</strong>
+            <ul>
+              {items.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      {p.links.length > 0 && <p className="print-links">{p.links.map((l) => l.href).join('   ')}</p>}
+    </div>
+  );
+}
+
 export default function Projects({ projects, onOpen }: Props) {
   return (
     <section id="projects" className="section">
-      <SectionHeader en="Selected work" ko="선택한 프로젝트" desc="문제를 정의하고 화면으로 옮긴 경험들입니다." />
+      <SectionHeader en="Projects" ko="프로젝트" desc="문제를 정의하고 화면으로 옮긴 경험들입니다." />
       <div className="project-list">
-        {projects.map((p, i) => (
+        {projects.map((p) => (
           <article key={p.id} className="project-card">
             {p.images && p.images.length > 0 && (
               <div className="project-thumb">
@@ -21,7 +57,6 @@ export default function Projects({ projects, onOpen }: Props) {
               </div>
             )}
             <div className="project-meta">
-              <span className="project-no">PROJECT {String(i + 1).padStart(2, '0')}</span>
               <span className="project-type">{p.type}</span>
               {p.status === 'in-progress' && <span className="badge">진행 중</span>}
             </div>
@@ -56,6 +91,7 @@ export default function Projects({ projects, onOpen }: Props) {
                 자세히 보기
               </button>
             </div>
+            <PrintCase p={p} />
           </article>
         ))}
       </div>

@@ -4,7 +4,7 @@ import { education } from '../data/profile';
 export default function Education() {
   return (
     <section id="education" className="section">
-      <SectionHeader en="Education" ko="학력 · 교육 · 자격증" />
+      <SectionHeader en="Education" ko="학력, 교육, 자격증" />
       <ul className="timeline">
         {education.map((e) => (
           <li key={e.title}>

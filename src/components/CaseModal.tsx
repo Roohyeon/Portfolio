@@ -64,13 +64,12 @@ export default function CaseModal({ project, onClose }: Props) {
         <button type="button" className="modal-close" aria-label="닫기" onClick={onClose}>
           ✕
         </button>
-        <p className="eyebrow">CASE STUDY</p>
         <h2 id="case-title">
           {project.name}
           {project.status === 'in-progress' && <span className="badge">진행 중</span>}
         </h2>
         <p className="muted">
-          {project.type} · {project.period}
+          {project.type}, {project.period}
         </p>
 
         {project.images && project.images.length > 0 && (
@@ -105,10 +104,12 @@ export default function CaseModal({ project, onClose }: Props) {
           <h3>Outcome</h3>
           <List items={c.outcome} />
         </section>
-        <section>
-          <h3>Next</h3>
-          <List items={c.next} />
-        </section>
+        {c.next.length > 0 && (
+          <section>
+            <h3>Next</h3>
+            <List items={c.next} />
+          </section>
+        )}
 
         {project.links.length > 0 && (
           <div className="project-actions">

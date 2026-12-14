@@ -4,14 +4,15 @@ interface Props {
   desc?: string;
 }
 
+/** 히어로와 같은 방식: 옅은 영어 단어 위에 한국어 제목을 살짝 겹쳐 올림 */
 export default function SectionHeader({ en, ko, desc }: Props) {
   return (
-    <header className="section-header">
-      <h2>
-        <span className="en">{en}</span>
-        <span className="ko">{ko}</span>
-      </h2>
-      {desc && <p>{desc}</p>}
-    </header>
+    <div className="section-header">
+      <p className="en" aria-hidden="true">
+        {en}
+      </p>
+      <h2 className="ko">{ko}</h2>
+      {desc && <p className="desc">{desc}</p>}
+    </div>
   );
 }

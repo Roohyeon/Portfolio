@@ -31,6 +31,8 @@ export interface Career {
   period: string;
   duration: string;
   role: string;
+  /** 회사에서 맡은 서비스 한 줄 */
+  summary?: string;
   contributions: string[];
   result?: string;
   tags: string[];

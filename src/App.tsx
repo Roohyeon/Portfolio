@@ -20,8 +20,8 @@ export default function App() {
       <Nav />
       <Hero />
       <main className="container">
-        <Projects projects={projects} onOpen={setOpenProject} />
         <About />
+        <Projects projects={projects} onOpen={setOpenProject} />
         <Skills />
         <Career />
         <Education />
