@@ -42,59 +42,41 @@ function PrintCase({ p }: { p: Project }) {
   );
 }
 
+/** "개발기간: " 같은 앞말을 떼고 값만 */
+const when = (p: Project) => p.period.replace(/^개발기간:\s*/, '');
+
 export default function Projects({ projects, onOpen }: Props) {
   return (
     <section id="projects" className="section">
-      <SectionHeader en="Projects" ko="프로젝트" desc="문제를 정의하고 화면으로 옮긴 경험들입니다." />
-      <div className="project-list">
+      <SectionHeader en="Projects" ko="프로젝트" desc="이미지를 누르면 프로젝트 내용을 볼 수 있습니다." />
+      <ul className="project-tiles">
         {projects.map((p) => (
-          <article key={p.id} className="project-card">
-            {p.images && p.images.length > 0 && (
-              <div className="project-thumb">
-                {p.images.slice(0, 3).map((img) => (
-                  <img key={img.src} src={img.src} alt={img.alt} loading="lazy" />
-                ))}
-              </div>
-            )}
-            <div className="project-meta">
-              <span className="project-type">{p.type}</span>
-              {p.status === 'in-progress' && <span className="badge">진행 중</span>}
-            </div>
-            <h3>{p.name}</h3>
-            <p className="project-summary">{p.summary}</p>
-            {p.myPart && (
-              <p className="my-part">
-                <strong>내가 한 일</strong> {p.myPart}
-              </p>
-            )}
-            <ul className="tag-list" aria-label="사용 기술">
-              {p.stack.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ul>
-            <p className="project-info">{p.period}</p>
-            <p className="project-info">{p.role}</p>
-            {p.highlights.length > 0 && (
-              <ul className="highlight-list">
-                {p.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            )}
-            <div className="project-actions">
-              {p.links.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="chip">
-                  {l.label}
-                </a>
-              ))}
-              <button type="button" className="chip chip-solid" aria-haspopup="dialog" onClick={() => onOpen(p)}>
-                자세히 보기
-              </button>
-            </div>
+          <li key={p.id} className="project-tile">
+            <button type="button" aria-haspopup="dialog" onClick={() => onOpen(p)}>
+              {p.images && p.images.length > 0 ? (
+                <span className="tile-shots" aria-hidden="true">
+                  {p.images.slice(0, 3).map((img) => (
+                    <img key={img.src} src={img.src} alt="" loading="lazy" />
+                  ))}
+                </span>
+              ) : (
+                <span className="tile-shots tile-empty" aria-hidden="true">
+                  {p.name}
+                </span>
+              )}
+              <span className="tile-cover">
+                <span className="tile-name">
+                  {p.name}
+                  {p.status === 'in-progress' && <span className="wip">개발 중</span>}
+                </span>
+                <span className="tile-sum">{p.summary}</span>
+                <span className="tile-when">{when(p)}</span>
+              </span>
+            </button>
             <PrintCase p={p} />
-          </article>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Project } from '../data/types';
 
 interface Props {
@@ -18,6 +18,27 @@ function List({ items }: { items: string[] }) {
 
 export default function CaseModal({ project, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+
+  // 닫을 때: 내용과 창이 먼저 내려가고, 배경이 마지막에 걷힌 뒤 실제로 닫음
+  const requestClose = useCallback(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+  }, [onClose]);
+
+  useEffect(() => {
+    setClosing(false);
+  }, [project]);
+
+  useEffect(() => {
+    if (!closing) return;
+    const t = window.setTimeout(onClose, 420);
+    return () => window.clearTimeout(t);
+  }, [closing, onClose]);
 
   useEffect(() => {
     if (!project) return;
@@ -27,7 +48,7 @@ export default function CaseModal({ project, onClose }: Props) {
     dialog?.querySelector<HTMLElement>('.modal-close')?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') requestClose();
       if (e.key !== 'Tab' || !dialog) return;
       const focusables = dialog.querySelectorAll<HTMLElement>('a[href], button');
       const first = focusables[0];
@@ -46,13 +67,13 @@ export default function CaseModal({ project, onClose }: Props) {
       document.body.style.overflow = '';
       lastFocus?.focus();
     };
-  }, [project, onClose]);
+  }, [project, requestClose]);
 
   if (!project) return null;
   const c = project.caseStudy;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className={closing ? 'modal-backdrop closing' : 'modal-backdrop'} onClick={requestClose}>
       <div
         ref={dialogRef}
         className="modal"
@@ -61,16 +82,31 @@ export default function CaseModal({ project, onClose }: Props) {
         aria-labelledby="case-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <button type="button" className="modal-close" aria-label="닫기" onClick={onClose}>
-          ✕
+        <button type="button" className="modal-close" aria-label="닫기" onClick={requestClose}>
+          <span aria-hidden="true">✕</span>
         </button>
         <h2 id="case-title">
           {project.name}
-          {project.status === 'in-progress' && <span className="badge">진행 중</span>}
+          {project.status === 'in-progress' && <span className="wip">개발 중</span>}
         </h2>
-        <p className="muted">
-          {project.type}, {project.period}
-        </p>
+        <p className="modal-sum">{project.summary}</p>
+        <p className="modal-when">{project.period.replace(/^개발기간:\s*/, '')}</p>
+
+        {project.links.length > 0 && (
+          <div className="project-actions modal-links">
+            {project.links.map((l, i) => (
+              <a
+                key={l.href}
+                href={l.href}
+                target="_blank"
+                rel="noreferrer"
+                className={i === 0 ? 'btn btn-primary' : 'btn btn-ghost'}
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+        )}
 
         {project.images && project.images.length > 0 && (
           <div className="modal-gallery">
@@ -81,45 +117,21 @@ export default function CaseModal({ project, onClose }: Props) {
         )}
 
         <section>
-          <h3>Brief</h3>
+          <h3>만든 이유</h3>
           <p>{c.brief}</p>
         </section>
         <section>
-          <h3>Role</h3>
+          <h3>맡은 역할</h3>
           <p>{c.role}</p>
         </section>
         <section>
-          <h3>Constraints</h3>
-          <ul className="tag-list">
-            {c.constraints.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h3>Approach</h3>
+          <h3>어떻게 풀었나</h3>
           <List items={c.approach} />
         </section>
         <section>
-          <h3>Outcome</h3>
+          <h3>결과</h3>
           <List items={c.outcome} />
         </section>
-        {c.next.length > 0 && (
-          <section>
-            <h3>Next</h3>
-            <List items={c.next} />
-          </section>
-        )}
-
-        {project.links.length > 0 && (
-          <div className="project-actions">
-            {project.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="chip">
-                {l.label}
-              </a>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
