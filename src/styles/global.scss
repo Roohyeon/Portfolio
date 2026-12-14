@@ -733,6 +733,22 @@ img {
 }
 
 // ───────── About ─────────
+.about-lead {
+  max-width: 40em;
+  margin-bottom: 48px;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.75;
+  color: #2c3038;
+
+  p + p {
+    margin-top: 8px;
+  }
+
+  @media (max-width: 600px) {
+    margin-bottom: 36px;
+  }
+}
+
 .about-points {
   border-top: 1px solid var(--line);
 }
