@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
@@ -14,6 +14,30 @@ import type { Project } from './data/types';
 
 export default function App() {
   const [openProject, setOpenProject] = useState<Project | null>(null);
+
+  // 섹션이 화면에 들어오면 제목, 내용 순서로 한 번씩 페이드인
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main .section'));
+    sections.forEach((sec) => {
+      Array.from(sec.children).forEach((el, i) => {
+        el.classList.add('reveal');
+        (el as HTMLElement).style.transitionDelay = `${Math.min(i, 4) * 0.15}s`;
+      });
+    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        });
+      },
+      { threshold: 0, rootMargin: '0px 0px -15% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <>
