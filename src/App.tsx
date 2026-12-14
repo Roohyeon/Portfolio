@@ -9,7 +9,7 @@ import Career from './components/Career';
 import Education from './components/Education';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import { projects } from './data/projects';
+import { featuredProjects, moreProjects } from './data/projects';
 import type { Project } from './data/types';
 
 export default function App() {
@@ -39,13 +39,20 @@ export default function App() {
     return () => io.disconnect();
   }, []);
 
+  // 인쇄(PDF)할 때는 접어 둔 "더 보기"도 모두 펼쳐서 출력
+  useEffect(() => {
+    const openAll = () => document.querySelectorAll('details').forEach((d) => (d.open = true));
+    window.addEventListener('beforeprint', openAll);
+    return () => window.removeEventListener('beforeprint', openAll);
+  }, []);
+
   return (
     <>
       <Nav />
       <Hero />
       <main className="container">
         <About />
-        <Projects projects={projects} onOpen={setOpenProject} />
+        <Projects featured={featuredProjects} more={moreProjects} onOpen={setOpenProject} />
         <Skills />
         <Career />
         <Education />

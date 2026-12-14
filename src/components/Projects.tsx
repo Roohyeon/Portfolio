@@ -1,8 +1,10 @@
 import SectionHeader from './SectionHeader';
+import ProjectFeature from './ProjectFeature';
 import type { Project } from '../data/types';
 
 interface Props {
-  projects: Project[];
+  featured: Project[];
+  more: Project[];
   onOpen: (p: Project) => void;
 }
 
@@ -45,38 +47,50 @@ function PrintCase({ p }: { p: Project }) {
 /** "개발기간: " 같은 앞말을 떼고 값만 */
 const when = (p: Project) => p.period.replace(/^개발기간:\s*/, '');
 
-export default function Projects({ projects, onOpen }: Props) {
+export default function Projects({ featured, more, onOpen }: Props) {
   return (
     <section id="projects" className="section">
-      <SectionHeader en="Projects" ko="프로젝트" desc="이미지를 누르면 프로젝트 내용을 볼 수 있습니다." />
-      <ul className="project-tiles">
-        {projects.map((p) => (
-          <li key={p.id} className="project-tile">
-            <button type="button" aria-haspopup="dialog" onClick={() => onOpen(p)}>
-              {p.images && p.images.length > 0 ? (
-                <span className="tile-shots" aria-hidden="true">
-                  {p.images.slice(0, 3).map((img) => (
-                    <img key={img.src} src={img.src} alt="" loading="lazy" />
-                  ))}
-                </span>
-              ) : (
-                <span className="tile-shots tile-empty" aria-hidden="true">
-                  {p.name}
-                </span>
-              )}
-              <span className="tile-cover">
-                <span className="tile-name">
-                  {p.name}
-                  {p.status === 'in-progress' && <span className="wip">개발 중</span>}
-                </span>
-                <span className="tile-sum">{p.summary}</span>
-                <span className="tile-when">{when(p)}</span>
-              </span>
-            </button>
-            <PrintCase p={p} />
-          </li>
+      <SectionHeader en="Projects" ko="프로젝트" />
+      <div className="features">
+        {featured.map((p, i) => (
+          <ProjectFeature key={p.id} project={p} index={i} />
         ))}
-      </ul>
+      </div>
+
+      {more.length > 0 && (
+        <div className="more-projects">
+          <h3 className="more-title">다른 프로젝트</h3>
+          <p className="more-desc">이미지를 누르면 프로젝트 내용을 볼 수 있습니다.</p>
+          <ul className="project-tiles">
+            {more.map((p) => (
+              <li key={p.id} className="project-tile">
+                <button type="button" aria-haspopup="dialog" onClick={() => onOpen(p)}>
+                  {p.images && p.images.length > 0 ? (
+                    <span className="tile-shots" aria-hidden="true">
+                      {p.images.slice(0, 3).map((img) => (
+                        <img key={img.src} src={img.src} alt="" loading="lazy" />
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="tile-shots tile-empty" aria-hidden="true">
+                      {p.name}
+                    </span>
+                  )}
+                  <span className="tile-cover">
+                    <span className="tile-name">
+                      {p.name}
+                      {p.status === 'in-progress' && <span className="wip">개발 중</span>}
+                    </span>
+                    <span className="tile-sum">{p.summary}</span>
+                    <span className="tile-when">{when(p)}</span>
+                  </span>
+                </button>
+                <PrintCase p={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

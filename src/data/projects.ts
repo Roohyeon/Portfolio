@@ -178,7 +178,12 @@ const list: Project[] = [
   },
 ];
 
-/** 카드 순서: 팀 프로젝트(기여 범위가 가장 분명) → 배포한 개인 프로젝트 → 진행 중 */
-const ORDER = ['last-one', 'jlpt-times', 'ipetal', 'urdoori'];
+const byId = (id: string) => list.find((p) => p.id === id)!;
 
-export const projects: Project[] = ORDER.map((id) => list.find((p) => p.id === id)!);
+/** 대표 프로젝트: 섹션으로 펼쳐 보여 줌. 최대 3개 (팀 프로젝트 → 배포한 개인 프로젝트 순) */
+const FEATURED = ['last-one', 'jlpt-times', 'ipetal'];
+/** 그 밖의 프로젝트: 카드로 두고 누르면 모달 */
+const MORE = ['urdoori'];
+
+export const featuredProjects: Project[] = FEATURED.slice(0, 3).map(byId);
+export const moreProjects: Project[] = MORE.map(byId);
