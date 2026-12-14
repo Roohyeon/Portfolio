@@ -2,16 +2,8 @@ import type { Career, SkillGroup, TimelineItem } from './types';
 
 export const profile = {
   name: '노현경',
-  nameEn: 'Noh Hyeon Gyeong',
-  logo: 'HK.',
-  role: 'FRONTEND',
-  photo: '/profile.jpg',
-  mainStack: 'React, TypeScript, Next.js',
-  headline: ['기획 의도를', '화면으로', '완성합니다.'],
-  intro: [
-    '프론트엔드 개발자 노현경.',
-    '사용자가 막히는 곳에서 답이 되는 화면을 만듭니다.',
-  ],
+  // 첫 화면 설명 둘째 줄
+  tagline: '사용자가 막히는 곳에서 답이 되는 화면을 만듭니다.',
   // About 섹션: 제목, 한 줄 요약, 근거 목록
   aboutPoints: [
     {

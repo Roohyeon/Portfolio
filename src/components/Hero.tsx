@@ -12,7 +12,7 @@ export default function Hero() {
         </p>
         <p className="hero-desc">
           <span className="hero-fade">기획 의도를 화면으로 완성해</span>
-          <span className="hero-fade">{profile.intro[1]}</span>
+          <span className="hero-fade">{profile.tagline}</span>
         </p>
       </div>
     </header>
